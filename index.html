@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quotation System - KUMAR COMPUTER SYSTEMS</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- html2pdf.js CDN library PDF download handle karne ke liye -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+
+    <!-- CONTROL PANEL (HIDDEN IN PRINT) -->
+    <header class="app-header no-print">
+        <div class="header-container">
+            <div class="brand-title">
+                <h1>KUMAR COMPUTER SYSTEMS</h1>
+                <span>Billing & Quotation Software</span>
+            </div>
+            <div class="action-buttons">
+                <button type="button" class="btn btn-primary" onclick="newQuotation()">+ New</button>
+                <button type="button" class="btn btn-success" onclick="saveQuotation()">Save</button>
+                <button type="button" class="btn btn-info" onclick="toggleHistoryModal(true)">History</button>
+                <button type="button" class="btn btn-warning" onclick="convertToPDF()">Export PDF</button>
+                <button type="button" class="btn btn-secondary" onclick="window.print()">Print</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN QUOTATION DOCUMENT -->
+    <main class="document-container" id="quotationDocument">
+        <form id="quotationForm" onsubmit="return false;">
+            
+            <!-- COMPANY HEADER -->
+            <section class="company-header">
+                <div class="logo-area">
+                    <img src="logo.png" alt="Company Logo" onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='flex';">
+                    <div id="logoFallback" class="logo-fallback">KCS</div>
+                </div>
+                
+                <div class="company-details">
+                    <h1 class="company-name">KUMAR COMPUTER SYSTEMS</h1>
+                    <p class="company-address">
+                        Bangali Panja, Maskasath Road,<br>
+                        Behind Maskasath Police Chowki,<br>
+                        Itwari Nagpur - 440002
+                    </p>
+                    <p class="company-contact">
+                        <strong>Phone:</strong> 7020838944, 9371619815
+                    </p>
+                </div>
+
+                <div class="deals-box">
+                    <div class="deals-header">DEALS IN</div>
+                    <ul>
+                        <li>Computer</li>
+                        <li>Printers</li>
+                        <li>Peripherals</li>
+                        <li>Consumables</li>
+                        <li>Software Development</li>
+                    </ul>
+                </div>
+            </section>
+
+            <div class="divider"></div>
+
+            <div class="doc-title-bar">
+                <h2>ESTIMATE / QUOTATION</h2>
+            </div>
+
+            <!-- METADATA & CUSTOMER INFO -->
+            <section class="info-grid">
+                <div class="customer-info-box">
+                    <div class="box-title">Customer Details</div>
+                    <div class="form-group">
+                        <label>Customer Name:</label>
+                        <input type="text" id="custName" placeholder="Full Name or Firm Name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Mobile Number:</label>
+                        <input type="text" id="custPhone" placeholder="10-digit mobile number">
+                    </div>
+                    <div class="form-group">
+                        <label>Address:</label>
+                        <textarea id="custAddress" rows="2" placeholder="Customer address..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>GST Number:</label>
+                        <input type="text" id="custGst" placeholder="Optional GSTIN">
+                    </div>
+                </div>
+
+                <div class="quote-info-box">
+                    <div class="box-title">Quotation Details</div>
+                    <div class="form-group">
+                        <label>Quote No:</label>
+                        <input type="text" id="quoteNumber" readonly class="readonly-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Date:</label>
+                        <input type="date" id="quoteDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Validity:</label>
+                        <input type="text" id="valDays" value="7 Days from date of issue">
+                    </div>
+                    <div class="form-group">
+                        <label>Delivery Time:</label>
+                        <input type="text" id="delTime" value="1-2 Business Days">
+                    </div>
+                </div>
+            </section>
+
+            <!-- ITEMS TABLE -->
+            <section class="table-section">
+                <table id="itemsTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 5%;">Sr.</th>
+                            <th style="width: 25%;">Item Description</th>
+                            <th style="width: 35%;">Particulars / Specifications</th>
+                            <th style="width: 8%;">Qty</th>
+                            <th style="width: 12%;">Rate (₹)</th>
+                            <th style="width: 12%;">Amount (₹)</th>
+                            <th style="width: 3%;" class="no-print"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="itemsBody">
+                        <!-- Rows populated by JavaScript -->
+                    </tbody>
+                </table>
+
+                <div class="table-actions no-print">
+                    <button type="button" class="btn btn-sm btn-primary" onclick="addRow()">+ Add Item Row</button>
+                </div>
+            </section>
+
+            <!-- SUMMARY & CALCULATIONS -->
+            <section class="calculation-section">
+                <div class="notes-block">
+                    <div class="form-group">
+                        <label><strong>Warranty Details:</strong></label>
+                        <input type="text" id="warrantyInfo" placeholder="e.g. Standard 1 Year Manufacturer Warranty">
+                    </div>
+                    <div class="form-group">
+                        <label><strong>Notes / Remarks:</strong></label>
+                        <textarea id="quoteNotes" rows="3" placeholder="Additional instructions or bank details..."></textarea>
+                    </div>
+                </div>
+
+                <div class="summary-block">
+                    <div class="summary-row">
+                        <span>Subtotal:</span>
+                        <span id="lblSubtotal">₹0.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Discount (₹):</span>
+                        <input type="number" id="inputDiscount" value="0" min="0" step="any" oninput="calculateTotals()">
+                    </div>
+                    <div class="summary-row">
+                        <span>GST %:</span>
+                        <select id="inputGstRate" onchange="calculateTotals()">
+                            <option value="0">0% (Exempt)</option>
+                            <option value="18" selected>18% Standard</option>
+                            <option value="28">28%</option>
+                            <option value="12">12%</option>
+                            <option value="5">5%</option>
+                        </select>
+                    </div>
+                    
+                    <div class="summary-row grand-total">
+                        <span>Grand Total:</span>
+                        <span id="lblGrandTotal">₹0.00</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TERMS & SIGNATURES -->
+            <section class="terms-signatures">
+                <div class="terms-box">
+                    <strong>Terms & Conditions:</strong>
+                    <ol>
+                        <li>Goods once sold will not be taken back or exchanged.</li>
+                        <li>Warranty is covered directly by respective brand service centers.</li>
+                        <li>Payment terms: 100% advance or upon delivery unless agreed otherwise.</li>
+                        <li>Subject to Nagpur Jurisdiction only.</li>
+                    </ol>
+                </div>
+
+                <div class="signatures-box">
+                    <div class="sig-space">
+                       
+                    </div>
+                    <div class="sig-space">
+                        <p><strong>KUMAR COMPUTER SYSTEMS</strong></p>
+						<br>   </br>
+						<p>Authorized Signatory</p>
+                    </div>
+                </div>
+            </section>
+
+        </form>
+    </main>
+
+    <!-- SAVED QUOTATIONS MODAL (HISTORY) -->
+    <div id="historyModal" class="modal no-print">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Quotation Records & History</h3>
+                <button type="button" class="close-btn" onclick="toggleHistoryModal(false)">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="Search by Quote No, Customer Name, or Phone..." oninput="filterHistory()">
+                </div>
+                <div class="history-table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Quote #</th>
+                                <th>Date</th>
+                                <th>Customer Name</th>
+                                <th>Phone</th>
+                                <th>Amount</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyBody">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
